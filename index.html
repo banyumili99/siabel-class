@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace AI Guru (BYOK &amp; Siap Pakai)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>Workspace AI Guru</span>
+      <span id="keyStatusBadge" class="status-badge">API Key Belum Diatur</span>
+    </div>
+    <div class="header-actions">
+      <button id="toggleSettingsBtn" type="button" aria-expanded="true" aria-controls="byokPanel">
+        <span>⚙️ Pengaturan BYOK</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Menu & Panel Pengaturan BYOK -->
+    <section id="byokPanel" class="card" aria-label="Menu Pengaturan BYOK">
+      <div class="card-title">Pengaturan BYOK (Bring Your Own Key)</div>
+      <p class="card-subtitle">
+        API key disimpan secara lokal di browser Anda (<code>localStorage</code>). Anda dapat menggunakan API key pribadi (BYOK) atau mengaktifkan <strong>Mode Siap Pakai</strong> (untuk guru yang tidak ingin mengisi API key sendiri).
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <label for="providerSelect">Penyedia API</label>
+          <select id="providerSelect">
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai_compatible">OpenAI-Compatible (OpenAI / Custom)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="modelInput">Nama Model</label>
+          <input id="modelInput" type="text" value="gemini-2.5-flash" placeholder="Contoh: gemini-2.5-flash atau gpt-4o-mini" />
+        </div>
+      </div>
+
+      <div id="baseUrlGroup" class="hidden" style="margin-bottom: 1rem;">
+        <label for="baseUrlInput">Base URL Endpoint (Chat Completions)</label>
+        <input id="baseUrlInput" type="text" value="https://api.openai.com/v1/chat/completions" placeholder="https://api.openai.com/v1/chat/completions" />
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="apiKeyInput">API Key Anda</label>
+          <div class="input-group">
+            <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Masukkan API key Anda..." />
+            <button id="toggleKeyVisibilityBtn" type="button">Tampilkan</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="routeModeSelect">Jalur Eksekusi</label>
+          <select id="routeModeSelect">
+            <option value="direct">Langsung dari Browser (Statis / BYOK)</option>
+            <option value="backend">Melalui Backend Server (/api/generate)</option>
+            <option value="ready_managed">Mode Siap Pakai (Kuota Terkelola / Tanpa Input Key)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="readyModeBox" class="ready-box hidden" aria-label="Pengaturan Mode Siap Pakai">
+        <div class="ready-title">Mode Siap Pakai (Ramah Guru / Tanpa Isi API Key Manual)</div>
+        <p class="card-subtitle" style="margin-bottom: 0.75rem;">
+          Cocok untuk guru yang ingin langsung memakai fitur AI tanpa mengurus API key sendiri. Kuota standar minimal disarankan <strong>25–30x generate/bulan</strong> (atau 50x/bulan untuk paket standar).
+        </p>
+        <div class="grid-2" style="margin-bottom: 0.5rem;">
+          <div>
+            <label for="teacherAccessCodeInput">Kode Akses Guru / Paket (Opsional)</label>
+            <input id="teacherAccessCodeInput" type="text" placeholder="Contoh: GURU-HEMAT-30 atau GURU-STD-50" />
+          </div>
+          <div>
+            <label for="quotaInfoText">Status Kuota Bulan Ini</label>
+            <div id="quotaInfoText" class="quota-pill">Sisa Kuota: 30 / 30 generate</div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top: 0.25rem;">
+          <button id="topup25Btn" type="button">+ Top-Up 25x (Simulasi)</button>
+          <button id="resetQuota30Btn" type="button">Reset Kuota Minimal (30x)</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="saveKeyBtn" type="button" class="primary">Simpan Pengaturan</button>
+        <button id="clearKeyBtn" type="button" class="danger-outline">Hapus API Key</button>
+      </div>
+
+      <div id="settingsFeedback" class="feedback" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Area Prompt & Hasil -->
+    <section class="card" aria-label="Area Prompt AI">
+      <div class="card-title">Prompt &amp; Eksekusi</div>
+      <p class="card-subtitle">Tulis instruksi atau teks yang ingin diproses menggunakan API key Anda (BYOK) atau Mode Siap Pakai, atau pilih template cepat untuk guru.</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="presetSelect">Template Cepat Guru (Opsional)</label>
+          <select id="presetSelect">
+            <option value="">-- Pilih template prompt guru --</option>
+          </select>
+        </div>
+        <div class="preset-actions">
+          <label>&nbsp;</label>
+          <div class="btn-row" style="margin-top: 0;">
+            <button id="applyPresetBtn" type="button">Gunakan Template</button>
+            <button id="openGuideBtn" type="button">Panduan Singkat Guru</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="guidePanel" class="guide-box hidden" aria-label="Panduan Singkat Guru">
+        <strong>Panduan Singkat Penggunaan untuk Guru:</strong>
+        <ul class="guide-list">
+          <li><strong>BYOK Mandiri:</strong> Gunakan API key pribadi Anda sendiri; hindari menyimpan API key pada komputer umum/laboratorium yang dipakai bersama.</li>
+          <li><strong>Mode Siap Pakai:</strong> Pilih jalur ini jika Anda tidak ingin mengisi API key sendiri (memakai kuota paket yang tersedia, minimal 25–30x/bulan).</li>
+          <li><strong>Hasil &amp; Riwayat:</strong> Respons tampil di bawah dan riwayat tersimpan bila server Node.js aktif.</li>
+        </ul>
+      </div>
+
+      <div>
+        <label for="promptInput">Instruksi / Prompt</label>
+        <textarea id="promptInput" placeholder="Tuliskan pertanyaan, draft teks, atau instruksi Anda di sini..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button id="runPromptBtn" type="button" class="primary">Jalankan</button>
+        <button id="copyOutputBtn" type="button">Salin Hasil</button>
+        <button id="clearOutputBtn" type="button">Bersihkan Hasil</button>
+        <span id="loadingIndicator" class="muted hidden">Memproses permintaan...</span>
+      </div>
+
+      <div id="runFeedback" class="feedback" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-label="Hasil Respons">
+      <div class="card-title">Hasil Respons</div>
+      <div id="outputBox" class="output-box">Hasil akan tampil di sini setelah Anda menjalankan prompt.</div>
+    </section>
+
+    <section class="card" aria-label="Riwayat Tersimpan di Backend">
+      <div class="history-header">
+        <div>
+          <div class="card-title">Riwayat Tersimpan (Backend)</div>
+          <p class="card-subtitle" style="margin-bottom: 0;">Catatan prompt &amp; respons tersimpan di server lokal/deployment.</p>
+        </div>
+        <button id="refreshHistoryBtn" type="button">Muat Ulang Riwayat</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <div class="muted">Memuat riwayat...</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="presets.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

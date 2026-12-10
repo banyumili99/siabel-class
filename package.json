@@ -1,0 +1,12 @@
+{
+  "name": "workspace-ai-guru-byok",
+  "version": "2.1.0",
+  "description": "Aplikasi web modular dengan fitur BYOK dan Mode Siap Pakai (kuota guru) untuk kebutuhan guru",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
